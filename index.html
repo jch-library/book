@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>도서부 책심부름</title>
+<meta name="claude:search" content="학교 도서부 동아리 웹사이트. 학생이 희망도서 신청, 교실로 책 배달, 대리 반납, 불편·건의를 접수하고 접수번호로 진행 상황을 확인한다. 도서부원 화면에서는 오늘 방문할 교실과 신청 목록을 보고 처리 단계를 바꾼다. 주황색 책장에 큰 책 네 권이 꽂힌 모습이다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110f);--ink:light-dark(#1d1512,#f8ece6);--soft:light-dark(#6a5a53,#bfaca3);--line:light-dark(#dccfc8,#46362f);--field:light-dark(#fff,#221916);--hero:light-dark(#f2602f,#a93a16);--wood:light-dark(#7a2412,#4a1509);--blue:#24409c;--go:light-dark(#24409c,#ffcb2e);--goink:light-dark(#fff,#1d1512);--tint:light-dark(#ffeae2,#2d1c15);--bad:light-dark(#b3202c,#ff9b94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:32px}h3{font-size:22px}p{margin:0}
+.in{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,select,textarea{font:inherit;font-weight:400;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:6px;padding:8px 16px;background:var(--tint)}
+button:disabled{opacity:.55;cursor:default}
+.go{background:var(--go);color:var(--goink);font-weight:600}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:9px 12px}
+label,legend{font-weight:600;font-size:15px}small,.soft{color:var(--soft);font-size:14px;font-weight:400}
+.err{color:var(--bad);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demo{background:#1d1512;color:#fff;font-size:14px;padding-block:7px}
+.hero{background:var(--hero);color:#1d1512}
+:root[data-theme=dark] .hero{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{color:#fff}}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+.top b{font:400 22px "Do Hyeon",sans-serif}
+nav{display:flex;gap:4px}nav button{background:none;padding:8px 12px;font-weight:600}
+nav button[aria-current=page]{background:#1d1512;color:#fff}
+.say{padding-block:clamp(14px,3vw,34px) 22px}.say h1{font-size:clamp(32px,6vw,52px);margin-bottom:8px}
+.shelf{display:flex;align-items:flex-end;gap:5px;height:clamp(210px,31vw,300px)}
+.shelf i{flex:0 1 26px;border-radius:3px 3px 0 0;box-shadow:inset -6px 0 #0003,inset 3px 0 #fff4}
+.shelf i.lean{transform:rotate(7deg);transform-origin:100% 100%;margin-inline:10px 4px}
+.book{flex:1 1 0;max-width:300px;height:82%;border-radius:4px 4px 0 0;padding:14px 8px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:inset -12px 0 #0002,inset 5px 0 #fff4;transition:height .2s}
+.book[aria-pressed=true]{height:100%}
+.book strong{font:400 clamp(23px,4.4vw,42px)/1.05 "Do Hyeon",sans-serif}
+.book span{font-size:clamp(13px,1.6vw,16px);line-height:1.35;text-align:center}
+.book em{font-style:normal;font-size:13px;font-weight:600;background:#fff;color:#1d1512;width:calc(100% + 16px);text-align:center;padding:6px 2px;margin-bottom:16px;border-block:3px solid #1d1512}
+.b1{background:#24409c;color:#fff}.b2{background:#ffcb2e;color:#1d1512}.b3{background:#ffd3de;color:#1d1512}.b4{background:#1b6b7b;color:#fff}
+.plank{height:18px;background:var(--wood)}
+@media(max-width:620px){.shelf i{display:none}.book{padding-inline:4px}.book em{width:calc(100% + 8px);letter-spacing:-.04em}.top nav button{padding:8px 10px}}
+</style>
+<div class="demo" id="demo" hidden><div class="in">체험판: 입력 내용은 이 브라우저에만 저장되며 도서부에 전달되지 않습니다.</div></div>
+<header class="hero">
+<div class="in">
+<div class="top"><b id="club">도서부</b><nav aria-label="메뉴"><button data-v="apply">신청하기</button><button data-v="mine">내 신청</button><button data-v="staff">도서부원</button></nav></div>
+<div id="cover">
+<div class="say"><h1>도서부 책심부름</h1></div>
+<div class="shelf">
+<i class="keep" style="height:66%;background:#8f1d2c"></i><i style="height:74%;background:#f8ece6"></i>
+<button class="book b1" data-k="req"><strong>책 신청</strong><em>희망도서</em></button>
+<button class="book b2" data-k="del"><strong>책 배달</strong><em>도서관→교실</em></button>
+<button class="book b3" data-k="ret"><strong>대리 반납</strong><em>교실→도서관</em></button>
+<button class="book b4" data-k="opn"><strong>불편 건의</strong><em>익명 가능</em></button>
+<i style="height:70%;background:#f8ece6"></i><i style="height:60%;background:#ffcb2e"></i><i class="lean" style="height:68%;background:#8f1d2c"></i>
+</div></div></div>
+<div class="plank"></div>
+</header>
+<main class="in">
+<style>
+main{padding-block:clamp(28px,4vw,52px) 64px;min-height:55vh}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
+form.f{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 14px;margin-top:20px}
+.f>*{grid-column:span 6}.f .h{grid-column:span 3}.f .t{grid-column:span 2}
+.f label{display:grid;gap:5px;align-content:start}
+.f .ck{display:flex;gap:10px;align-items:flex-start;font-weight:400}.ck input{width:22px;min-height:22px;flex:none;margin:2px 0 0}
+ol{list-style:none;margin:20px 0 0;padding:0}ol li{position:relative;padding:0 0 22px 30px}
+ol li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;border-radius:50%;background:var(--hero)}
+ol li:not(:last-child)::after{content:"";position:absolute;left:6px;top:21px;bottom:-3px;width:2px;background:var(--line)}
+ol b{display:block}
+.done{background:var(--tint);padding:clamp(20px,4vw,36px);border-radius:8px}.code{font:400 44px/1.2 "Do Hyeon",sans-serif;letter-spacing:.06em;margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.f .t{grid-column:span 3}.f .wide{grid-column:span 6}}
+</style>
+<section id="apply">
+<div class="two"><div>
+<h2 id="ft"></h2>
+<form class="f" id="form" novalidate>
+<label for="cat" data-for="opn"><span>분류</span><select id="cat"><option>책·자료</option><option>배달·반납</option><option>시설·환경</option><option>도서부 운영</option><option>기타</option></select></label>
+<label for="body" data-for="opn"><span>내용</span><textarea id="body" rows="6" maxlength="500"></textarea></label>
+<p class="soft" data-for="opn">학번과 이름을 비워 두면 익명으로 접수됩니다.</p>
+<label for="title" data-for="req del ret"><span>책 제목</span><input id="title" maxlength="100" autocomplete="off"></label>
+<label for="author" data-for="req del"><span>지은이 <small>선택</small></span><input id="author" maxlength="60" autocomplete="off"></label>
+<label for="reason" data-for="req"><span>신청 이유</span><textarea id="reason" rows="3" maxlength="300"></textarea></label>
+<label for="place" class="t" data-for="del ret"><span>교실</span><select id="place"></select></label>
+<label for="date" class="t" data-for="del ret"><span id="dl">날짜</span><input id="date" type="date"></label>
+<label for="slot" class="t wide" data-for="del ret"><span>시간</span><select id="slot"></select></label>
+<label for="due" data-for="ret"><span>반납 예정일</span><input id="due" type="date"></label>
+<label for="sid" class="h"><span>학번 <small data-for="opn">선택</small></span><input id="sid" inputmode="numeric" maxlength="5" placeholder="5자리" autocomplete="off"></label>
+<label for="name" class="h"><span>이름 <small data-for="opn">선택</small></span><input id="name" maxlength="20" autocomplete="off"></label>
+<label for="memo" data-for="req del ret"><span>요청 사항 <small>선택</small></span><input id="memo" maxlength="150" autocomplete="off"></label>
+<label class="ck" for="agree" id="ckrow"><input id="agree" type="checkbox"><span>학번과 이름을 신청 처리 목적으로 수집하며 학년 말에 삭제하는 데 동의합니다.</span></label>
+<div><p class="err" id="ferr" role="alert"></p><button class="go" id="send">신청하기</button></div>
+</form>
+<div class="done" id="done" hidden><h2>접수 완료</h2><p id="dt"></p><div class="code" id="dcode"></div><p>‘내 신청’에서 접수번호로 진행 상황을 확인할 수 있습니다.</p><div class="row" style="margin-top:18px"><button class="go" id="tomine">내 신청 보기</button><button id="again">추가 신청</button></div></div>
+</div>
+<aside><h3>진행 절차</h3><ol id="steps"></ol></aside></div>
+</section>
+<style>
+.look{display:flex;gap:8px;max-width:460px;margin:16px 0 8px}.look button{flex:none}
+.item{border-top:1px solid var(--line);padding-block:18px;display:grid;gap:8px}
+.item h3{font:600 18px/1.4 "IBM Plex Sans KR",sans-serif}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:4px;padding:2px 8px}
+.bar{display:flex;gap:4px;max-width:560px}.bar span{flex:1;font-size:13px;padding-top:6px;border-top:6px solid var(--line);color:var(--soft)}
+.bar .on{border-color:var(--hero);color:var(--ink)}.bar .now{font-weight:600}
+.empty{padding:36px 0;color:var(--soft)}
+</style>
+<section id="mine" hidden>
+<h2>내 신청</h2>
+<form class="look" id="look"><input id="code" maxlength="6" placeholder="접수번호 6자리" aria-label="접수번호" autocomplete="off"><button class="go">조회</button></form>
+<p class="err" id="merr" role="alert"></p><div id="mlist"></div>
+</section>
+<style>
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px;margin-block:20px 32px}
+.nums div{padding:14px 16px}.nums b{display:block;font:400 42px/1 "Do Hyeon",sans-serif}
+.route{background:var(--tint);padding:20px;border-radius:8px;margin-bottom:32px}.route ul{margin:10px 0 0;padding:0;list-style:none}
+.route li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding-block:8px;border-top:1px solid var(--line)}
+.filt{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;margin:14px 0}
+.staffrow{grid-template-columns:minmax(0,1fr) auto;align-items:start}.staffrow>.no{grid-column:1/-1}
+@media(max-width:600px){.staffrow{grid-template-columns:minmax(0,1fr)}.filt{grid-template-columns:1fr 1fr}.filt input{grid-column:1/-1}}
+</style>
+<section id="staff" hidden>
+<div id="gate"><h2>도서부원 확인</h2><form class="look" id="login"><input id="pw" type="password" aria-label="도서부 비밀번호" placeholder="도서부 비밀번호" autocomplete="current-password"><button class="go">확인</button></form><p class="err" id="gerr" role="alert"></p></div>
+<div id="desk" hidden>
+<div class="row" style="justify-content:space-between"><h2>처리할 일</h2><button id="reload">새로고침</button></div>
+<div class="nums" id="nums"></div>
+<div class="route"><h3>오늘 방문할 교실</h3><div id="route"></div></div>
+<h3>신청 목록</h3>
+<div class="filt"><select id="fs" aria-label="상태"><option value="open">처리 중</option><option value="end">완료</option><option value="all">전체</option></select><select id="fk" aria-label="종류"><option value="">모든 종류</option><option value="req">책 신청</option><option value="del">책 배달</option><option value="ret">대리 반납</option><option value="opn">불편·건의</option></select><input id="fq" type="search" placeholder="책, 이름, 교실 검색" aria-label="검색"></div>
+<p class="err" id="serr" role="alert"></p><div id="slist"></div>
+</div></section>
+</main>
+<script>
+{
+/* ===== 우리 학교에 맞게 바꾸는 곳 ===== */
+const CONFIG={
+  club:'제천고 도서부',
+  classes:{1:7,2:7,3:7},
+  slots:['점심시간','방과후'],
+  /* 신청을 저장할 구글 앱스 스크립트 주소 */
+  api:'https://script.google.com/macros/s/AKfycbzFMpeFdtyWvlaXVbd3PRK2iM5ITwKggRixIN9uw3C7R143uLq5tnCdmNMKO6BMKx9jbw/exec',
+  /* 기능 켜기/끄기: 켜기 true, 끄기 false */
+  use:{
+    책신청:true,
+    책배달:true,
+    대리반납:true,
+    불편건의:true
+  }
+};
+/* ===================================== */
+const KIND={
+ req:{n:'책 신청',t:'희망도서 신청',c:'b1',s:['접수','검토 중','구입 확정','도착'],d:['','소장 여부와 예산 확인','구입 목록 등록','도서관에서 대출 가능']},
+ del:{n:'책 배달',t:'책 배달 신청',c:'b2',s:['접수','책 준비','배달 중','배달 완료'],d:['','신청자 이름으로 대출 처리','선택한 시간에 교실로 배달','신청자에게 직접 전달']},
+ ret:{n:'대리 반납',t:'대리 반납 신청',c:'b3',s:['접수','수거 완료','반납 완료'],d:['반납할 책을 교실에 준비','도서부원이 교실에서 수거','도서관 반납 처리까지 완료된 상태']},
+ opn:{n:'불편·건의',t:'불편·건의 접수',c:'b4',s:['접수','확인 중','답변 완료'],d:['','도서부에서 내용 확인','접수번호로 답변 확인']}
+};
+const on=k=>CONFIG.use[{req:'책신청',del:'책배달',ret:'대리반납',opn:'불편건의'}[k]]!==false;
+const X=['거절','취소'];
+const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nice=s=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(s||'');return m?`${+m[2]}월 ${+m[3]}일(${'일월화수목금토'[new Date(+m[1],m[2]-1,+m[3]).getDay()]})`:''};
+const gas=typeof google!=='undefined'&&google.script&&google.script.run;
+const live=gas||CONFIG.api;
+/* 구글 로그인 정보를 보내지 않으므로 계정이 여러 개여도 동작함 */
+async function call(fn,args){let r;try{const x=await fetch(CONFIG.api,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});r=await x.json()}catch(e){throw Error('서버에 연결할 수 없습니다. 잠시 후 다시 시도하십시오.')}if(!r.ok)throw Error(r.error);return r.data}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const open=r=>!X.includes(r.status)&&r.status!==KIND[r.kind].s.at(-1);
+
+/* 체험판 저장소: 구글 앱스 스크립트에 올리면 쓰이지 않음 */
+let rows=store.get('lib-demo',null);
+if(!Array.isArray(rows)){const t=day(),b={author:'',reason:'',place:'',date:'',slot:'',due:'',memo:'',note:'',made:t};
+rows=[{...b,code:'AAAA22',kind:'del',status:'책 준비',title:'지구 끝의 온실',author:'김초엽',place:'2학년 4반',date:t,slot:'점심시간',sid:'20400',name:'예시 학생 1'},
+{...b,code:'BBBB33',kind:'ret',status:'접수',title:'아몬드',place:'1학년 2반',date:t,slot:'방과후',due:t,sid:'10200',name:'예시 학생 2'},
+{...b,code:'CCCC44',kind:'req',status:'검토 중',title:'넛지',author:'리처드 탈러',reason:'경제 수업 심화 독서',sid:'20100',name:'예시 학생 3'},
+{...b,code:'DDDD55',kind:'req',status:'접수',title:'넛지',reason:'독서토론 도서로 활용',sid:'10300',name:'예시 학생 4'},
+{...b,code:'EEEE66',kind:'opn',status:'접수',title:'시설·환경',reason:'창가 자리 조명이 어두움',sid:'',name:''}]}
+const keep=()=>store.set('lib-demo',rows);
+const demo={
+ submitRequest(d){if(rows.some(r=>r.sid===d.sid&&r.kind===d.kind&&r.title===d.title&&(d.kind!=='opn'||r.reason===d.reason)&&open(r)))throw Error('동일한 신청이 이미 진행 중입니다.');
+  const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.random()*a.length|0];
+  rows.unshift({...d,code:c,status:'접수',note:'',made:day()});keep();return{code:c}},
+ lookupRequests(cs){return rows.filter(r=>cs.includes(r.code))},
+ cancelRequest(c){const r=rows.find(r=>r.code===c);if(!r||r.status!=='접수')throw Error('처리가 시작되어 취소할 수 없습니다.');r.status='취소';keep();return true},
+ staffList(){return rows},
+ staffUpdate(p,c,s,n){const r=rows.find(r=>r.code===c);r.status=s;r.note=n||'';keep();return true}
+};
+const api=(f,...a)=>!gas&&CONFIG.api?call(f,a):gas?new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[f](...a)):new Promise(ok=>ok(JSON.parse(JSON.stringify(demo[f](...a)))));
+const msg=e=>String(e&&e.message||e).replace(/^(Error|Exception):\s*/,'')||'잠시 후 다시 시도하십시오.';
+
+let view='apply',kind='del',pin='',list=[],saving=false;
+$('club').textContent=CONFIG.club;$('demo').hidden=!!live;
+$('place').innerHTML='<option value="">선택</option>'+Object.entries(CONFIG.classes).map(([g,n])=>`<optgroup label="${g}학년">`+Array.from({length:n},(_,i)=>`<option>${g}학년 ${i+1}반</option>`).join('')+'</optgroup>').join('');
+$('slot').innerHTML=CONFIG.slots.map(s=>`<option>${s}</option>`).join('');
+
+function show(v){view=v;for(const s of['apply','mine','staff'])$(s).hidden=s!==v;$('cover').hidden=v!=='apply';
+ $$('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(v==='mine')mine();if(v==='staff'){if(!live||pin)desk()}}
+const ck=()=>$('ckrow').hidden=kind==='opn'&&!$('sid').value.trim()&&!$('name').value.trim();
+['sid','name'].forEach(i=>$(i).addEventListener('input',ck));
+$$('.book').forEach(b=>b.hidden=!on(b.dataset.k));
+function pick(k){if(!on(k))k=Object.keys(KIND).find(on)||k;kind=k;const K=KIND[k];$$('.book').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ $('ft').textContent=K.t;$('dl').textContent=k==='ret'?'수거 날짜':'배달 날짜';
+ $$('[data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(k));
+ $('send').textContent=K.n+' 접수하기';ck();$('ferr').textContent='';
+ $('steps').innerHTML=K.s.map((s,i)=>`<li><b>${s}</b>${K.d[i]}</li>`).join('');$('done').hidden=true;$('form').hidden=false}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$$('.book').forEach(b=>b.onclick=()=>pick(b.dataset.k));
+$('again').onclick=()=>pick(kind);$('tomine').onclick=()=>show('mine');
+
+function check(d){
+ const bad=(i,m)=>{$('ferr').textContent=m;$(i).focus();return true};
+ if(kind==='opn'){if(!d.reason)return bad('body','내용을 입력하십시오.')}else if(!d.title)return bad('title','책 제목을 입력하십시오.');
+ if(kind==='req'&&!d.reason)return bad('reason','신청 이유를 입력하십시오.');
+ if(kind==='del'||kind==='ret'){if(!d.place)return bad('place','교실을 선택하십시오.');if(!d.date)return bad('date','날짜를 선택하십시오.');
+  if(d.date<day())return bad('date','지난 날짜는 선택할 수 없습니다.');
+  const [y,m,n]=d.date.split('-');if([0,6].includes(new Date(y,m-1,n).getDay()))return bad('date','평일을 선택하십시오.')}
+ if(kind==='ret'&&!d.due)return bad('due','반납 예정일을 입력하십시오.');
+ const anon=kind==='opn';
+ if(!(anon&&!d.sid)&&!/^\d{5}$/.test(d.sid))return bad('sid','학번을 숫자 5자리로 입력하십시오.');
+ if(!anon&&!d.name)return bad('name','이름을 입력하십시오.');
+ if(!$('ckrow').hidden&&!$('agree').checked)return bad('agree','개인정보 수집에 동의해야 접수할 수 있습니다.');
+}
+const F=['title','author','reason','place','date','slot','due','sid','name','memo','cat','body'];
+$('form').onsubmit=async e=>{e.preventDefault();if(saving)return;$('ferr').textContent='';
+ const d={kind};F.forEach(i=>{const w=$(i).closest('[data-for]');d[i]=w&&w.hidden?'':$(i).value.trim()});
+ if(kind==='opn'){d.title=d.cat;d.reason=d.body}delete d.cat;delete d.body;
+ if(check(d))return;saving=$('send').disabled=true;
+ try{const r=await api('submitRequest',d);store.set('lib-codes',[r.code,...store.get('lib-codes',[])].slice(0,40));
+  $('dt').textContent=KIND[kind].n+' · '+d.title;$('dcode').textContent=r.code;$('form').hidden=true;$('done').hidden=false;
+  ['title','author','reason','due','memo','body'].forEach(i=>$(i).value='');$('done').scrollIntoView({block:'center'})
+ }catch(x){$('ferr').textContent=msg(x)}saving=$('send').disabled=false};
+
+const info=r=>[r.place,nice(r.date),r.slot].filter(Boolean).join(' · ');
+const bar=r=>{const S=KIND[r.kind].s,n=S.indexOf(r.status);return n<0?`<p class="err">${esc(r.status)}${r.note?' · '+esc(r.note):''}</p>`:`<div class="bar">${S.map((s,i)=>`<span class="${i<=n?'on':''} ${i===n?'now':''}">${s}</span>`).join('')}</div>`};
+async function mine(){const cs=store.get('lib-codes',[]);if(!cs.length){$('mlist').innerHTML='<p class="empty">이 기기의 신청 내역이 없습니다. 다른 기기에서 신청한 경우 접수번호로 조회하십시오.</p>';return}
+ $('mlist').innerHTML='<p class="empty">조회 중</p>';
+ try{const R=await api('lookupRequests',cs);R.sort((a,b)=>cs.indexOf(a.code)-cs.indexOf(b.code));
+ $('mlist').innerHTML=R.map(r=>`<article class="item"><div class="row"><span class="tag ${KIND[r.kind].c}">${KIND[r.kind].n}</span><small>${esc(r.code)}</small></div><h3>${esc(r.title)}</h3>${info(r)?`<p class="soft">${esc(info(r))}</p>`:''}${bar(r)}${r.kind==='opn'&&r.note?`<p><b>답변</b> ${esc(r.note)}</p>`:''}${r.status==='접수'?`<div><button data-cancel="${esc(r.code)}">신청 취소</button></div>`:''}</article>`).join('')||'<p class="empty">신청 내역이 없습니다.</p>'
+ }catch(x){$('mlist').textContent='';$('merr').textContent=msg(x)}}
+$('look').onsubmit=async e=>{e.preventDefault();$('merr').textContent='';const c=$('code').value.trim().toUpperCase();if(!c)return;
+ try{const R=await api('lookupRequests',[c]);if(!R.length){$('merr').textContent='해당 접수번호의 신청이 없습니다.';return}
+ store.set('lib-codes',[c,...store.get('lib-codes',[]).filter(x=>x!==c)]);$('code').value='';mine()}catch(x){$('merr').textContent=msg(x)}};
+$('mlist').onclick=async e=>{const b=e.target.closest('[data-cancel]');if(!b)return;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='취소 확정';return}
+ b.disabled=true;$('merr').textContent='';try{await api('cancelRequest',b.dataset.cancel)}catch(x){$('merr').textContent=msg(x)}mine()};
+
+$('login').onsubmit=async e=>{e.preventDefault();pin=$('pw').value;$('gerr').textContent='';if(await desk())$('pw').value=''};
+async function desk(){try{list=await api('staffList',pin);$('gate').hidden=true;$('desk').hidden=false;$('serr').textContent='';draw();return true}
+ catch(x){if($('desk').hidden){pin='';$('gerr').textContent=msg(x)}else $('serr').textContent=msg(x)}}
+$('reload').onclick=desk;['fs','fk','fq'].forEach(i=>$(i).oninput=()=>draw());
+const key=s=>s.replace(/\s/g,'').toLowerCase();
+function draw(){
+ $('nums').innerHTML=Object.entries(KIND).filter(([k])=>on(k)||list.some(r=>r.kind===k&&open(r))).map(([k,K])=>`<div class="${K.c}"><b>${list.filter(r=>r.kind===k&&open(r)).length}</b>${K.n}</div>`).join('');
+ const g={};list.filter(r=>r.date&&r.date<=day()&&open(r)&&!(r.kind==='ret'&&r.status==='수거 완료')).sort((a,b)=>CONFIG.slots.indexOf(a.slot)-CONFIG.slots.indexOf(b.slot)||a.place.localeCompare(b.place,'ko',{numeric:true})).forEach(r=>(g[r.slot+'|'+r.place]??=[]).push(r));
+ $('route').innerHTML=Object.keys(g).length?'<ul>'+Object.values(g).map(a=>`<li><div><b>${esc(a[0].place)}</b><br><small>${esc(a[0].slot)}</small></div><div>${a.map(r=>`${r.kind==='del'?'배달':'수거'}: ${esc(r.title)} (${esc(r.name)})${r.date<day()?' <span class="err">날짜 지남</span>':''}`).join('<br>')}</div></li>`).join('')+'</ul>':'<p class="soft" style="margin-top:8px">오늘 방문할 교실이 없습니다.</p>';
+ const s=$('fs').value,k=$('fk').value,q=key($('fq').value);
+ const L=list.filter(r=>(s==='all'||open(r)===(s==='open'))&&(!k||r.kind===k)&&(!q||key(r.title+r.name+r.place+r.sid+r.code).includes(q)));
+ L.sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:(a.date||'9')>(b.date||'9')?1:0);
+ $('slist').innerHTML=L.slice(0,200).map(r=>{const S=KIND[r.kind].s,n=S.indexOf(r.status),same=r.kind==='req'?list.filter(x=>x.kind==='req'&&x.status!=='취소'&&key(x.title)===key(r.title)).length:0;
+ return`<article class="item staffrow" data-c="${esc(r.code)}"><div><div class="row"><span class="tag ${KIND[r.kind].c}">${KIND[r.kind].n}</span><b>${esc(r.status)}</b>${same>1?`<small>같은 책 신청 ${same}명</small>`:''}</div><h3>${esc(r.title)}${r.author?` <small>${esc(r.author)}</small>`:''}</h3><p class="soft">${esc([(r.sid+' '+r.name).trim()||'익명',info(r),r.due&&'반납 예정 '+nice(r.due)].filter(Boolean).join(' · '))}</p>${[r.reason,r.memo,r.note&&(r.kind==='opn'?'답변: ':r.status+' 사유: ')+r.note].filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+ <div class="row">${r.kind==='opn'&&open(r)?'<button class="go" data-ask="답변 완료">답변 작성</button>':''}${n>=0&&n<S.length-1&&S[n+1]!=='답변 완료'?`<button class="go" data-to="${S[n+1]}">다음: ${S[n+1]}</button>`:''}${n>0?`<button data-to="${S[n-1]}">되돌리기</button>`:''}${r.status==='거절'?'<button data-to="접수">되돌리기</button>':''}${open(r)&&r.kind!=='opn'?'<button data-ask="거절">거절</button>':''}</div></article>`}).join('')+(L.length>200?'<p class="soft">200건까지 표시됩니다. 검색을 이용하십시오.</p>':'')||'<p class="empty">해당하는 신청이 없습니다.</p>'}
+$('slist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.closest('[data-c]');
+ if(b.dataset.ask){const ans=b.dataset.ask!=='거절',l=ans?'답변':'거절 사유';if(!a.querySelector('.no')){a.insertAdjacentHTML('beforeend',`<div class="no look" style="margin:0"><input maxlength="300" aria-label="${l}" placeholder="${l} (신청자에게 표시됨)"><button class="go" data-deny="${b.dataset.ask}">${ans?'답변 등록':'거절하기'}</button></div>`);a.querySelector('.no input').focus()}return}
+ let to=b.dataset.to,note='';if(b.dataset.deny){to=b.dataset.deny;note=a.querySelector('.no input').value.trim();if(!note){a.querySelector('.no input').focus();return}}
+ b.disabled=true;$('serr').textContent='';try{await api('staffUpdate',pin,a.dataset.c,to,note);const r=list.find(r=>r.code===a.dataset.c);r.status=to;r.note=note;draw()}catch(x){b.disabled=false;$('serr').textContent=msg(x)}};
+
+const hot=window.claude?.hot;
+const start=(d={})=>{pick(KIND[d.kind]?d.kind:'del');F.forEach(i=>{if(d.f?.[i])$(i).value=d.f[i]});show(['mine','staff'].includes(d.view)?d.view:'apply')};
+hot?.snapshot?.(()=>({view,kind,f:Object.fromEntries(F.map(i=>[i,$(i).value]))}));
+start();if(hot?.ready)hot.ready(d=>{if(d&&d.kind)start(d)});
+}
+</script>
+</body>
+</html>
